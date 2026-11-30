@@ -46,7 +46,11 @@ Ya están creados `server/.env` y `client/.env.local` para desarrollo local. Ree
 - `ADMIN_PASSWORD`: elige una contraseña larga, única y privada. Es la contraseña inicial del único administrador.
 - `JWT_SECRET`: genera una clave aleatoria localmente con `openssl rand -base64 48` y pega el resultado aquí. No reutilices contraseñas.
 - `CLIENT_ORIGIN`: deja `http://localhost:3000` para desarrollo. En producción pon el origen exacto del frontend, por ejemplo `https://reservas.tudominio.com` (sin ruta final).
+- `TELEGRAM_BOT_TOKEN`: token del bot creado en Telegram con @BotFather. Solo en el backend.
+- `TELEGRAM_CHAT_ID`: chat privado del barbero con el bot. Configura localmente el token, abre el bot en Telegram y pulsa **Iniciar**; luego ejecuta `npm --workspace server run telegram:chat-id` y copia el ID del barbero.
 - `PORT`: conserva `4000` localmente. El proveedor de hosting puede asignar este valor en producción.
+
+Al crear una reserva desde la web o el panel, Express envía al chat del barbero un aviso con servicio, fecha, hora, celular y valor. Si Telegram falla, la cita igualmente queda creada.
 
 Para obtener las variables de Supabase: crea una cuenta en supabase.com, crea un proyecto, espera a que termine la configuración y abre **Project Settings → API**. Ejecuta `server/supabase/migrations/001_bookings.sql` en la opción **SQL Editor → New query → Run**. Mantén el proyecto en privado.
 
@@ -77,6 +81,7 @@ La aplicación vive en un monorepo. Publica cada carpeta como un servicio indepe
    - `ADMIN_PASSWORD`: contraseña fuerte del panel.
    - `JWT_SECRET`: secreto aleatorio largo. Genera uno con `openssl rand -base64 48`.
    - `CLIENT_ORIGIN`: temporalmente puedes usar el dominio de producción que asignará Vercel en el paso 3; vuelve a Render y cámbialo después del primer deploy.
+   - `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`: agrégalos como secretos de entorno en Render para activar avisos al barbero.
    - `NODE_ENV=production`.
 4. Crea el servicio. Espera el estado Live y copia su URL HTTPS, por ejemplo `https://juanjo-barber-api.onrender.com`. Comprueba que al abrir `/api/health` responde `{"ok":true}`.
 
