@@ -14,7 +14,7 @@ const services={'Corte clásico':22000,'Corte y barba':28000,'Arreglo de barba':
 const dateRe=/^\d{4}-\d{2}-\d{2}$/;const timeRe=/^\d{2}:\d{2}$/;
 function bogotaNow(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());return Object.fromEntries(parts.map(p=>[p.type,p.value]))}
 function isPastToday(date,time){const now=bogotaNow();const today=`${now.year}-${now.month}-${now.day}`;return date<today||(date===today&&time<=`${now.hour}:${now.minute}`)}
-function slots(date){const d=new Date(`${date}T12:00:00-05:00`),w=d.getDay();const ranges=w===0?[[9*60,13*60]]:w===6?[[8*60,12*60],[12*60+30,19*60]]:w>=1&&w<=5?[[9*60,12*60],[14*60,19*60]]:[];return ranges.flatMap(([from,to])=>{const out=[];for(let m=from;m<to;m+=30)out.push(`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`);return out})}
+function slots(date){const d=new Date(`${date}T12:00:00-05:00`),w=d.getDay(),decemberSpecial=date.startsWith('2026-12-'),weekdayStart=decemberSpecial?8*60:9*60;const ranges=w===0?[[decemberSpecial?8*60:9*60,13*60]]:w===6?[[8*60,12*60],[12*60+30,19*60]]:w>=1&&w<=5?[[weekdayStart,12*60],[14*60,19*60]]:[];return ranges.flatMap(([from,to])=>{const out=[];for(let m=from;m<to;m+=30)out.push(`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`);return out})}
 const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
 async function notifyBarberTelegram(booking,event='new'){
   const {TELEGRAM_BOT_TOKEN:token,TELEGRAM_CHAT_ID:chatId}=process.env;
